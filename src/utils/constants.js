@@ -23,3 +23,6 @@ export const STATUS_OPTIONS = [
 
 export const TYPE_LABELS = { income: 'Доход', expense: 'Расход' };
 export const STATUS_LABELS = { completed: 'Проведена', planned: 'Запланирована' };
+
+export const NOTE_MAX_LENGTH = 180;
+export const TITLE_MAX_LENGTH = 60;
