@@ -1,14 +1,25 @@
 import { useMemo } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { SEED_TRANSACTIONS } from '../../api/seedData';
+import { useFinance } from '../../context/FinanceContext';
 import { calculateTotals } from '../../utils/calculations';
 import { formatMoney } from '../../utils/formatters';
 import styles from './Layout.module.css';
 
-const NAV_ITEMS = [{ to: '/', label: 'Дашборд', end: true }];
+const NAV_ITEMS = [
+  { to: '/', label: 'Дашборд', end: true },
+  { to: '/add', label: 'Добавить операцию', end: false },
+  { to: '/analytics', label: 'Аналитика', end: false },
+];
 
 export default function Layout() {
-  const totals = useMemo(() => calculateTotals(SEED_TRANSACTIONS), []);
+  const { transactions, resetData } = useFinance();
+  const totals = useMemo(() => calculateTotals(transactions), [transactions]);
+
+  const handleReset = () => {
+    if (window.confirm('Сбросить все данные и вернуть демонстрационные операции?')) {
+      resetData();
+    }
+  };
 
   return (
     <div className={styles.layout}>
@@ -45,13 +56,18 @@ export default function Layout() {
             <dd className={styles.expense}>{formatMoney(totals.expense)}</dd>
           </div>
         </dl>
+        <button type="button" data-variant="secondary" onClick={handleReset}>
+          Сбросить данные
+        </button>
       </aside>
 
       <main className={styles.main}>
         <Outlet />
       </main>
 
-      <footer className={styles.footer}>Учебный проект «Мои финансы».</footer>
+      <footer className={styles.footer}>
+        Учебный проект «Мои финансы». Данные хранятся в localStorage браузера.
+      </footer>
     </div>
   );
 }

@@ -1,14 +1,18 @@
 import { useMemo } from 'react';
-import { SEED_TRANSACTIONS } from '../api/seedData';
+import { Link } from 'react-router-dom';
 import SummaryCards from '../components/SummaryCards/SummaryCards';
+import { EmptyState } from '../components/StatusView/StatusView';
 import TransactionCard from '../components/TransactionCard/TransactionCard';
+import { useFinance } from '../context/FinanceContext';
 import { calculateTotals } from '../utils/calculations';
 import styles from './HomePage.module.css';
 
 export default function HomePage() {
+  const { transactions } = useFinance();
+
   const sorted = useMemo(
-    () => [...SEED_TRANSACTIONS].sort((a, b) => b.date.localeCompare(a.date)),
-    []
+    () => [...transactions].sort((a, b) => b.date.localeCompare(a.date)),
+    [transactions]
   );
   const totals = useMemo(() => calculateTotals(sorted), [sorted]);
 
@@ -25,13 +29,21 @@ export default function HomePage() {
 
       <section className={styles.feed} aria-labelledby="feed-title">
         <h2 id="feed-title">Лента операций</h2>
-        <ul className={styles.list}>
-          {sorted.map((transaction) => (
-            <li key={transaction.id}>
-              <TransactionCard transaction={transaction} />
-            </li>
-          ))}
-        </ul>
+        {sorted.length === 0 ? (
+          <EmptyState
+            message="Операций пока нет"
+            hint="Добавьте первую операцию"
+            action={<Link to="/add">Добавить операцию</Link>}
+          />
+        ) : (
+          <ul className={styles.list}>
+            {sorted.map((transaction) => (
+              <li key={transaction.id}>
+                <TransactionCard transaction={transaction} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );
