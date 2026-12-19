@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { fetchTransactionById } from '../api/client';
 import Badge from '../components/Badge/Badge';
-import { EmptyState } from '../components/StatusView/StatusView';
+import { ErrorState, Loader } from '../components/StatusView/StatusView';
 import TransactionForm from '../components/TransactionForm/TransactionForm';
 import { useFinance } from '../context/FinanceContext';
 import { STATUS_LABELS, TYPE_LABELS } from '../utils/constants';
@@ -13,9 +14,30 @@ export default function DetailsPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { transactions, updateTransaction, deleteTransaction } = useFinance();
+
+  const [status, setStatus] = useState('loading');
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
 
   const backPath = location.state?.from ?? '/';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setStatus('loading');
+    setError('');
+
+    fetchTransactionById(id, { signal: controller.signal })
+      .then(() => setStatus('success'))
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        setError(err.message || 'Не удалось загрузить операцию');
+        setStatus('error');
+      });
+
+    return () => controller.abort();
+  }, [id, reloadKey]);
+
   const transaction = transactions.find((item) => item.id === id);
 
   const handleDelete = () => {
@@ -29,13 +51,21 @@ export default function DetailsPage() {
     setIsEditing(false);
   };
 
-  if (!transaction) {
+  if (status === 'loading') {
+    return <Loader label="Загружаем операцию..." />;
+  }
+
+  if (status === 'error' || !transaction) {
     return (
-      <EmptyState
-        message="Операция не найдена"
-        hint="Возможно, она была удалена"
-        action={<Link to="/">Вернуться на главную</Link>}
-      />
+      <div>
+        <ErrorState
+          message={error || 'Операция не найдена'}
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
+        <p className={styles.homeLink}>
+          <Link to="/">Вернуться на главную</Link>
+        </p>
+      </div>
     );
   }
 

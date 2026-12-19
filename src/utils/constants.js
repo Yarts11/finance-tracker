@@ -9,6 +9,12 @@ export const CATEGORIES = [
   'Другое',
 ];
 
+export const TYPE_OPTIONS = [
+  { value: 'all', label: 'Все' },
+  { value: 'income', label: 'Доходы' },
+  { value: 'expense', label: 'Расходы' },
+];
+
 export const STATUS_OPTIONS = [
   { value: 'all', label: 'Все' },
   { value: 'completed', label: 'Проведена' },

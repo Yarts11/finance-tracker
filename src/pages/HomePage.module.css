@@ -1,10 +1,10 @@
 .dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   grid-template-areas:
-    'title'
-    'summary'
-    'feed';
+    'title title'
+    'summary summary'
+    'filters feed';
   gap: var(--space-4);
 }
 
@@ -21,13 +21,34 @@
   grid-area: summary;
 }
 
+.filters {
+  grid-area: filters;
+  align-self: start;
+}
+
 .feed {
   grid-area: feed;
   min-width: 0;
+}
+
+.count {
+  color: var(--color-muted);
+  font-weight: 400;
 }
 
 .list {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+@media (max-width: 1024px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'title'
+      'summary'
+      'filters'
+      'feed';
+  }
 }
