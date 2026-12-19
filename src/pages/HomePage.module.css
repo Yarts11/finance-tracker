@@ -1,0 +1,33 @@
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'title'
+    'summary'
+    'feed';
+  gap: var(--space-4);
+}
+
+.title {
+  grid-area: title;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.summary {
+  grid-area: summary;
+}
+
+.feed {
+  grid-area: feed;
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
